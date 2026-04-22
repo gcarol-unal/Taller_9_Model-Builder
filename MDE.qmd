@@ -1,0 +1,125 @@
+---
+title: "Práctica 23: Model Builder y Model Designer de productos del MDE"
+subtitle: "Geomática General 2026"
+authors:
+  - name: Gabriela Caro
+  - name: Valentina Ramírez
+  - name: Santiago Rodríguez
+  - name: Raúl Andrés Posada
+date: "2026-04-21"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-title: "Contenido"
+    theme: cosmo
+    highlight-style: github
+    code-fold: true
+    number-sections: true
+    fig-cap-location: bottom
+    css: styles.css
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    geometry: margin=2.5cm
+    fig-pos: "H"
+---
+
+## Introducción
+
+El diseño de flujos de trabajo automatizados para la generación de productos 
+derivados de un Modelo Digital de Elevación (MDE) permite la  repetibilidad de
+ los procesos y la integridad topológica de los resultados. 
+
+En esta práctica se construyó un modelo en el **Modelador Gráfico de QGIS** 
+ procesando variables morfométricas e hidrológicas a partir de un MDE de la Sabana de Bogotá en proyección MAGNA-SIRGAS Origen Nacional (EPSG:9377).
+
+---
+
+## Datos de entrada
+
+Se utilizó el MDE interpolado mediante B-Spline de la Sabana de Bogotá con 
+las siguientes características:
+
+| Parámetro | Valor |
+|-----------|-------|
+| Proyección | MAGNA-SIRGAS Origen Nacional (EPSG:9377) |
+| Formato | GeoTIFF (.tif) |
+| Área de estudio | Sabana de Bogotá |
+
+![MDE Sabana de Bogotá — superficie de elevación interpolada mediante B-Spline.](D:/2026/Talleres_Geomática/Taller_8/Graficos/mde_baspine_sabana_bogota.jpg){#fig-mde fig-align="center" width="80%"}
+
+---
+
+## Modelo automatizado en QGIS
+
+### Construcción del modelo
+
+El modelo fue construido en el **Diseñador de Modelos de QGIS** siguiendo 
+la siguiente jerarquía de dependencias:
+
+1. **Acondicionamiento topográfico** — El MDE crudo ingresa al algoritmo 
+`r.fill.dir` de GRASS para eliminar depresiones artificiales, generando 
+el MDE acondicionado (`MDE_Acondicionado`).
+
+2. **Derivación paralela morfométrica** — Desde el MDE acondicionado se 
+derivan simultáneamente:
+   - Pendiente (`Pendiente`)
+   - Orientación (`Orientacion`)
+   - Insolación/Hillshade (`Insolacion`)
+   - Curvatura (`Curvatura`)
+
+3. **Procesamiento hidrológico** — Se calculan la dirección y acumulación 
+de flujo mediante `r.watershed` de GRASS.
+
+### Lienzo del modelo
+
+![Lienzo del Modelador Gráfico de QGIS — modelo Derivados_MDE con todos los nodos conectados.](D:/2026/Talleres_Geomática/Taller_8/Graficos/Derivados_MDE.jpg){#fig-modelo fig-align="center" width="90%"}
+
+---
+
+## Resultados
+
+### MDE Acondicionado
+
+Producto del relleno de depresiones artificiales mediante `r.fill.dir`. 
+Este ráster constituye el insumo base para todos los procesos derivados.
+
+![MDE Acondicionado — resultado del relleno hidrológico de depresiones.](D:/2026/Talleres_Geomática/Taller_8/Graficos/output.jpg){#fig-output fig-align="center" width="80%"}
+
+### Orientación
+
+La orientación (*aspect*) describe la dirección hacia la que mira cada 
+celda del terreno, expresada en grados desde el norte en sentido horario.
+
+![Mapa de Orientación — dirección de la pendiente máxima por celda.](D:/2026/Talleres_Geomática/Taller_8/Graficos/Orientacion.jpg){#fig-orientacion fig-align="center" width="80%"}
+
+### Insolación (Hillshade)
+
+El modelo de sombras representa la iluminación del terreno simulando una 
+fuente de luz solar, útil para la visualización tridimensional del relieve.
+
+![Mapa de Insolación (Hillshade) — modelo de sombras del terreno.](D:/2026/Talleres_Geomática/Taller_8/Graficos/Insolacion.jpg){#fig-insolacion fig-align="center" width="80%"}
+
+---
+
+## Conclusiones
+
+- El **Modelador Gráfico de QGIS** permite construir flujos de trabajo 
+automatizados y reproducibles para el procesamiento de MDE.
+
+- Las herramientas **nativas de QGIS** (Pendiente, Aspecto, Hillshade) 
+funcionaron correctamente con el MDE en proyección MAGNA-SIRGAS 9377.
+
+- Los algoritmos de **GRASS GIS** presentaron limitaciones de 
+compatibilidad con proyecciones cartesianas en entornos Windows, 
+específicamente el error `Illegal latitude for North`, lo que motivó 
+el uso de algoritmos alternativos.
+
+---
+
+## Repositorio
+
+El código fuente, imágenes, documento compilado y archivo del modelo 
+`Derivados_MDE.model3` están disponibles en el repositorio público de GitHub.
